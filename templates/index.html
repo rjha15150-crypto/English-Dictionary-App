@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Smart English Dictionary</title>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            min-height: 100vh;
+            padding: 40px 15px;
+        }
+
+        .container {
+            background: white;
+            max-width: 750px;
+            margin: auto;
+            padding: 35px;
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+        }
+
+        h1 {
+            color: #3949ab;
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #777;
+            margin-bottom: 25px;
+        }
+
+        form {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        input {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #667eea;
+        }
+
+        button {
+            padding: 14px 25px;
+            background: #536dfe;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #304ffe;
+            transform: translateY(-2px);
+        }
+
+        .result {
+            text-align: left;
+            margin-top: 30px;
+        }
+
+        .result h2 {
+            color: #3949ab;
+            margin-bottom: 20px;
+            font-size: 27px;
+        }
+
+        .result h3 {
+            color: #3949ab;
+            margin: 20px 0 10px;
+        }
+
+        .result p {
+            color: #444;
+            line-height: 1.7;
+            background: #f3f5ff;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+
+        .listen-btn {
+            background: #16a085;
+            margin-bottom: 10px;
+        }
+
+        .listen-btn:hover {
+            background: #117864;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 22px;
+            }
+
+            form {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>📚 Smart English Dictionary</h1>
+
+    <p class="subtitle">
+        Learn English words with Hindi meanings and pronunciation.
+    </p>
+
+    <form method="POST">
+
+        <input type="text"
+               name="word"
+               placeholder="Enter an English word..."
+               value="{{ word }}"
+               required>
+
+        <button type="submit">🔍 Search</button>
+
+    </form>
+
+    {% if result %}
+
+    <div class="result">
+
+        <h2>📖 Word: {{ word }}</h2>
+
+        <button class="listen-btn" onclick="playPronunciation()">
+            🔊 Listen Again
+        </button>
+
+        <h3>📘 Meaning (English)</h3>
+
+        {% for m in result.meaning %}
+            <p>{{ m }}</p>
+        {% else %}
+            <p>No English meaning found.</p>
+        {% endfor %}
+
+        <h3>🇮🇳 Hindi Meaning (हिंदी अर्थ)</h3>
+
+        <p>{{ result.hindi }}</p>
+
+        <h3>✍️ Example Sentences</h3>
+
+        {% for example in result.examples %}
+            <p>{{ example }}</p>
+        {% else %}
+            <p>No example sentences available.</p>
+        {% endfor %}
+
+        <h3>🔄 Synonyms</h3>
+
+        <p>{{ result.synonyms | join(', ') }}</p>
+
+        <h3>↔️ Antonyms</h3>
+
+        <p>{{ result.antonyms | join(', ') }}</p>
+
+    </div>
+
+    <script>
+
+        function playPronunciation() {
+
+            var audio = new Audio(
+                "{{ url_for('pronunciation', word=word) }}"
+            );
+
+            audio.play().catch(function(error) {
+                console.log("Audio playback:", error);
+            });
+
+        }
+
+        window.onload = function() {
+            playPronunciation();
+        };
+
+    </script>
+
+    {% endif %}
+
+</div>
+
+</body>
+</html>
